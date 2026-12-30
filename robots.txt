@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://camouflage98.github.io/pawn-rising/sitemap.xml

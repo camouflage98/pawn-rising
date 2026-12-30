@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pawn Rising</title>
+<meta name="description" content="A 3D chess game with video game heroes. Learn every move in nine short lessons, then lead your army into battle.">
+<link rel="canonical" href="https://camouflage98.github.io/pawn-rising/"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#10123f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pawn Rising">
+<meta property="og:title" content="Pawn Rising"><meta property="og:description" content="A 3D chess game with video game heroes. Learn every move in nine short lessons, then lead your army into battle."><meta property="og:type" content="website"><meta property="og:url" content="https://camouflage98.github.io/pawn-rising/"><meta property="og:image" content="https://camouflage98.github.io/pawn-rising/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{--a:#8fe6ff;--d:#0e1642;margin:0;height:100vh;height:100dvh;overflow:hidden;color-scheme:dark;color:#f4f6ff;font:500 16px/1.35 'Saira Semi Condensed',system-ui,sans-serif;background:radial-gradient(circle at 50% 13%,#a9dcff 0 min(15vw,13vh),#6fa0ee77 calc(min(15vw,13vh) + 2px),#0000 min(48vw,42vh)),linear-gradient(90deg,#1d4fc0aa,#0000 45%,#0000 55%,#c22f4baa),linear-gradient(#10123f,#4a3a96 60%,#17143f)}
+body.red{--a:#ffb46a;--d:#2c0d28}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer;outline-offset:-4px}
+header{position:fixed;inset:0 0 auto;padding:12px 16px 26px;background:linear-gradient(#0b0d30e0,#0b0d3000);pointer-events:none;display:flex;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:22px;line-height:1.1}#say{margin:2px 0 0;font-size:18px;min-height:1.35em}
+#took{text-align:right;font-size:19px;line-height:1.25;flex:none;max-width:46%}#took div{overflow-wrap:anywhere}#took b{font-size:15px}
+@media(max-width:520px){#took{font-size:16px;max-width:40%}}
+.tb{color:#9fe4ff}.tr{color:#ffb07a}
+footer{position:fixed;left:50%;bottom:14px;translate:-50% 0;width:min(520px,calc(100% - 24px));display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{min-height:48px;padding:4px 8px;border:2px solid var(--a);border-radius:6px;background:color-mix(in srgb,var(--d) 88%,#0000);color:inherit;font:700 17px 'Saira Semi Condensed',system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true],button.go{background:var(--a);color:var(--d)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
+dialog{width:min(430px,calc(100% - 28px));max-height:calc(100dvh - 24px);overflow:auto;border:2px solid var(--a);border-radius:10px;background:color-mix(in srgb,var(--d) 95%,#0000);color:inherit;padding:20px}
+dialog::backdrop{background:#080a2670}dialog h2{margin:0 0 4px;font-size:32px;line-height:1.05}dialog p{margin:0 0 14px}
+#load{position:fixed;left:50%;bottom:12%;translate:-50% 0;text-align:center;font-size:20px;z-index:3;width:min(300px,80%)}#load i{display:block;width:220px;height:8px;margin:12px auto 0;border-radius:4px;background:linear-gradient(90deg,#8fe6ff var(--p,0%),#ffffff33 0)}
+fieldset{border:0;margin:0 0 22px;padding:0}legend{padding:0;margin-bottom:8px;font-weight:700;font-size:20px}.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.opt{display:grid;grid-template-columns:7em 1fr;align-items:center;margin-top:8px}.opt button{min-height:46px}
+#dlg>button{width:100%;margin-top:8px}#opts{margin-top:18px}.sheet #opts{margin-block:0;font-size:18px}.sheet .opt{margin:0 0 12px}
+/* title screen and its pages */
+.title header,.title footer{display:none!important}
+body.title{--m:50% 45%;--r:min(40vw,23vh);background:radial-gradient(circle at var(--m),#a9dcff 0 var(--r),#6fa0ee66 calc(var(--r) + 2px),#0000 calc(var(--r)*2.3)),linear-gradient(90deg,#1d4fc0aa,#0000 45%,#0000 55%,#c22f4baa),linear-gradient(#10123f,#4a3a96 60%,#17143f)}
+#home{position:fixed;inset:0;pointer-events:none}#home button{border:0;border-radius:12px;background:#1b2766;pointer-events:auto;transition:scale .12s}#home button:active{scale:.96}
+#home button.go,#home button[aria-pressed=true]{background:#8fe6ff;color:#0e1642}
+#s-main{height:100%;padding:max(22px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:linear-gradient(#0c103600 54%,#0c1036 84%)}
+#home h1{font:900 min(92px,24vw,15vh)/.84 'Saira Semi Condensed',system-ui,sans-serif;letter-spacing:-.015em;align-self:flex-start}
+#gear{position:absolute;right:16px;top:max(18px,env(safe-area-inset-top));width:52px;min-height:52px;padding:0;display:grid;place-items:center}
+.b{display:grid;gap:10px;width:min(440px,100%)}.wait .b,.wait #gear{visibility:hidden}.b button{min-height:58px;font-size:20px;border-radius:12px}.b .big{min-height:70px;font-size:26px;line-height:1.1}.b small{display:block;font:500 16px/1.3 'Saira Semi Condensed',system-ui,sans-serif}.b .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.b i{font-style:normal;font-weight:500}
+.sheet{height:100%;overflow:auto;pointer-events:auto;background:#0c1036f2;padding:max(16px,env(safe-area-inset-top)) 20px 28px}.sheet>*{width:min(860px,100%);margin-inline:auto}.sheet.slim>*{width:min(520px,100%)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px!important}.top h2{margin:0;font-size:34px;line-height:1.05}.top button{width:52px;min-height:52px;padding:0;display:grid;place-items:center;flex:none}
+#p-learn{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#home .les{display:grid;align-content:start;text-align:left;padding:0 0 12px;overflow:hidden;font-size:20px;line-height:1.2;position:relative}.les img{width:100%;aspect-ratio:1.25;object-fit:cover;object-position:50% 20%;background:#2a3b94;margin-bottom:10px}.les span,.les small{padding:0 12px}.les small{font-size:15px;font-weight:500;line-height:1.3}#home .les.go img{background:#4f93d8}
+.les b{position:absolute;right:8px;top:8px;padding:2px 10px;border-radius:99px;background:#ffd84a;color:#2a2005;font-size:15px}
+.pic button{display:grid;justify-items:center;align-content:end;gap:4px;padding:6px 6px 10px;overflow:hidden;font-size:19px}.pic span{display:flex;justify-content:center;height:92px}.pic img{height:92px;width:92px;object-fit:cover}.pic img+img{margin-left:-28px}#o-foe{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}#start{display:block;min-height:66px;font-size:24px}
+@media(min-aspect-ratio:23/20){body.title{--m:68% 45%;--r:34vh}#s-main{align-items:flex-start;padding:4vh 5vw;background:linear-gradient(90deg,#0c1036cc,#0c103600 55%)}#home h1{font-size:min(120px,26vh,13vw)}.b{width:min(400px,42vw)}}
+@media(max-height:480px){.b{gap:7px}.b button{min-height:46px}.b .big{min-height:56px;font-size:22px}}
+@media(min-width:700px){#o-foe{grid-template-columns:repeat(4,minmax(0,1fr))}.sheet.slim>*{width:min(680px,100%)}}
+@media(prefers-reduced-motion:reduce){#home button{transition:none}}
+#lt,#tip,#lf,.lesson #mf,.lesson #took,.lesson h1{display:none}#lf{grid-template-columns:repeat(4,1fr)}.lesson #lf{display:grid}
+.lesson header{padding:12px 16px;background:color-mix(in srgb,var(--d) 90%,#0000);border-bottom:2px solid var(--a);justify-content:center}.lesson header>div{width:min(640px,100%)}.lesson #lt{display:block;margin:0;font-weight:700;color:var(--a)}.lesson #tip{display:block;margin:4px 0 0;min-height:1.35em;font-weight:700;color:#ffe07a}
+[hidden]{display:none!important}
+</style></head><body class="title">
+<header><div><h1>Pawn Rising</h1><p id="lt"></p><p id="say" role="status" aria-live="polite"></p><p id="tip" role="status" aria-live="polite"></p></div><div id="took"></div></header>
+<footer id="lf"><button id="menu2">Menu</button><button id="prev">Back</button><button id="aid">Hint</button><button id="next">Next</button></footer>
+<footer id="mf"><button id="menu" disabled>Menu</button><button id="undo" disabled>Undo</button><button id="hint" disabled>Hint</button></footer>
+<main id="home" class="wait">
+<section id="s-main"><h1>Pawn<br>Rising</h1><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+<div class="b"><button id="go" class="go big"></button><div class="two"><button id="new">New game</button><button id="learn"></button></div></div></section>
+<section id="s-learn" class="sheet" hidden><div class="top"><button class="bk" aria-label="Back to the title screen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Learn</h2></div><div id="p-learn"></div></section>
+<section id="s-new" class="sheet slim" hidden><div class="top"><button class="bk" aria-label="Back to the title screen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>New game</h2></div><fieldset id="f-side"><legend>Your team</legend><div class="row pic" id="o-side"></div></fieldset>
+<fieldset><legend>Play against</legend><div class="row pic" id="o-foe"></div></fieldset><button id="start" class="go">Start the battle</button></section>
+<section id="s-set" class="sheet slim" hidden><div class="top"><button class="bk" aria-label="Back to the title screen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Settings</h2></div><div id="opts">
+<div class="opt"><span id="l-cine">Battle camera</span><div class="row" id="o-cine" aria-labelledby="l-cine"></div></div>
+<div class="opt"><span id="l-fast">Speed</span><div class="row" id="o-fast" aria-labelledby="l-fast"></div></div>
+<div class="opt"><span id="l-voc">Voice</span><div class="row" id="o-voc" aria-labelledby="l-voc"></div></div>
+<div class="opt"><span id="l-snd">Sound</span><div class="row" id="o-snd" aria-labelledby="l-snd"></div></div>
+</div></section>
+<div id="load">Calling the heroes…<i></i></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><button id="back" class="go"></button><button id="again" class="go">Play again</button><button id="main">Main menu</button></dialog>
+<dialog id="prom" aria-labelledby="pt"><h2 id="pt">Your pawn has risen!</h2><p>Who should it become?</p><div class="row" id="o-prom"></div></dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="game.js"></script>
+</body></html>
