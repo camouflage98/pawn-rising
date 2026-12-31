@@ -1,16 +1,16 @@
 // Pawn Rising: the 3D board, the moves and battles, and the game itself. Rules are in rules.js, the computer player in ai.js.
 const $ = id => document.getElementById(id);
 const boom = e => { console.error(e); $('load').hidden = false; $('load').textContent = 'The game could not load. Check your connection and open the page again.' };
-let THREE, GLTFLoader, clone, RL, AI, LS, VO, SHOUT, SOUND;
+let THREE, GLTFLoader, clone, RL, AI, LS, VO, SHOUT, SOUND, MUSIC;
 try {
-  [THREE, { GLTFLoader }, { clone }, RL, AI, LS, { VOICE: VO }, { SHOUT, SOUND }] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js'), import('./rules.js'), import('./ai.js'), import('./lessons.js'), import('./voices.js'), import('./sounds.js')]);
+  [THREE, { GLTFLoader }, { clone }, RL, AI, LS, { VOICE: VO }, { SHOUT, SOUND }, { MUSIC }] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js'), import('./rules.js'), import('./ai.js'), import('./lessons.js'), import('./voices.js'), import('./sounds.js'), import('./music.js')]);
 } catch (e) { boom(e); throw e }
 const { START, load, moves, apply, inCheck, ending, king, key, side, other, nm, at } = RL, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x);
 
 /* ==== SETTINGS, saved in this browser ==== */
-const OPT = { foe: [['0', 'Easy'], ['1', 'Medium'], ['2', 'Hard'], ['two', '2 players']], side: [['w', 'Blue'], ['b', 'Red']], cine: [['1', 'On'], ['0', 'Off']], fast: [['0', 'Normal'], ['1', 'Fast']], snd: [['1', 'On'], ['0', 'Off']], voc: [['1', 'On'], ['0', 'Off']] };
-let set = { foe: '0', side: 'w', cine: calm ? '0' : '1', fast: '0', snd: '1', voc: '1' }, saved = null, learned = [];
+const OPT = { foe: [['0', 'Easy'], ['1', 'Medium'], ['2', 'Hard'], ['two', '2 players']], side: [['w', 'Blue'], ['b', 'Red']], cine: [['1', 'On'], ['0', 'Off']], fast: [['0', 'Normal'], ['1', 'Fast']], snd: [['1', 'On'], ['0', 'Off']], voc: [['1', 'On'], ['0', 'Off']], mus: [['1', 'On'], ['0', 'Off']] };
+let set = { foe: '0', side: 'w', cine: calm ? '0' : '1', fast: '0', snd: '1', voc: '1', mus: '1' }, saved = null, learned = [];
 try { saved = JSON.parse(localStorage.pawnrising || 'null'); if (saved?.set) Object.assign(set, saved.set); if (Array.isArray(saved?.learned)) learned = saved.learned } catch {}
 let kept = null; // the match as it stood after the last finished move
 const store = () => { try { localStorage.pawnrising = JSON.stringify({ set, learned, ...kept }) } catch {} }, keep = () => { kept = lesson ? stash : { S, hist: hist.slice(-60), seen: { ...seen }, last, game }; store() };
@@ -85,19 +85,31 @@ let ac; function tone(f, len, vol) { if (set.snd !== '1' || !ac) return; const t
 // recorded effects. sounds.js lists them; a sound that has not arrived yet is skipped rather than played late
 const clips = {}, ready = {}, clip = f => clips[f] ??= fetch(f + '.mp3').then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer() }).then(b => ac.decodeAudioData(b)).then(b => ready[f] = b).catch(() => { delete clips[f] });
 function sfx(n, rate = 1, vol = 1) { const b = ready['sound/' + n]; if (set.snd !== '1' || ac?.state !== 'running') return; if (!b) return void clip('sound/' + n); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate * (.96 + Math.random() * .08); g.gain.value = vol; s.connect(g).connect(ac.destination); s.start() }
-const ARM = { k: 'axe', n: 'sword', r: 'fist', p: 'spear' }, arm = a => ARM[a.l] || (a.t === 'w' ? 'light' : 'fire'), strike = a => (ARM[a.l] ? 'swing-' : 'cast-') + arm(a);
+const ARM = { wk: 'sword', bk: 'axe', n: 'sword', r: 'fist', p: 'spear' }, melee = a => ARM[a.t + a.l] || ARM[a.l], arm = a => melee(a) || (a.t === 'w' ? 'light' : 'fire'), strike = a => (melee(a) ? 'swing-' : 'cast-') + arm(a);
+const wind = a => melee(a) ? SOUND[strike(a)] + .06 : .55; // seconds the swing sound starts before the blow
 const FX = { pick: () => tone(520, .09, .07), step: a => 'rk'.includes(a.l) ? sfx('stomp', a.l === 'k' ? 1.25 : 1) : sfx('step', a.l === 'p' ? 1.25 : 1), leap: () => sfx('leap'), land: () => sfx('stomp', 1.15), swing: a => sfx(strike(a)), hit: a => sfx('hit-' + arm(a)), fall: v => sfx('fall', { p: 1.25, r: .85 }[v.l] || 1), check: () => sfx('check'), win: () => sfx('win'), lose: () => sfx('lose'), rise: () => sfx('rise'), star: () => sfx('star') };
-addEventListener('pointerdown', () => { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); gather() } catch {} }, true);
+const wake = () => { try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); music(); gather() } catch {} };
+for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, wake, true); // browsers allow sound only after a tap or a key
 let asked = false; async function gather() { if (asked) return; asked = true; await Promise.all(Object.keys(SOUND).map(n => clip('sound/' + n))); for (const k in SHOUT) await Promise.all(SHOUT[k].map(([f]) => clip('voice/' + f))) }
 
+/* ==== MUSIC. music.js lists where each song loops. The title song also plays in lessons ==== */
+const LEVEL = { title: .6, battle: .42 }, HUSH = .35; let song = null, again = 0, asking; // the playing song: name, source, volume knob, level now
+function music() {
+  if (ac?.state !== 'running') return; const want = set.mus === '1' ? title || lesson ? 'title' : 'battle' : null, t = ac.currentTime;
+  if (song && song.n !== want) { const { g, s } = song; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .35); s.stop(t + 2); song = null }
+  if (!want) return; if (want !== asking) { asking = want; again = 0 } const f = 'music/' + want, b = ready[f]; if (!b) { if (performance.now() > again) { again = performance.now() + 8000; clip(f) } return }
+  if (!song) { const s = ac.createBufferSource(), g = ac.createGain(), [a, z] = MUSIC[want]; s.buffer = b; s.loop = true; s.loopStart = a; s.loopEnd = z; g.gain.value = 0; s.connect(g).connect(ac.destination); s.start(t, a); song = { n: want, s, g, v: 0 } }
+  const v = LEVEL[want] * (performance.now() < Math.max(until, low) ? HUSH : 1); if (v !== song.v) { song.g.gain.setTargetAtTime(v, t, song.v > v ? .12 : .5); song.v = v } // quieter while someone speaks
+}
+
 /* ==== VOICE. voices.js lists every spoken line: words on screen -> [file, seconds] ==== */
-let mouth = null, talk = 0, until = 0, cry = null; const said = {};
-function hush() { talk++; until = 0; for (const s of [mouth, cry]) try { s?.stop() } catch {} mouth = cry = null }
+let mouth = null, talk = 0, until = 0, low = 0, cry = null; const said = {};
+function hush() { talk++; until = low = 0; for (const s of [mouth, cry]) try { s?.stop() } catch {} mouth = cry = null }
 const voiced = () => set.voc === '1' && ac?.state === 'running', warm = t => { if (voiced() && VO[t]) clip('voice/' + VO[t][0]) };
 // says a line and returns how many seconds it takes, or 0 when it stays silent
 function speak(t) { hush(); const v = VO[t], my = talk; if (!v || !voiced()) return 0; until = performance.now() + v[1] * 1000 + 200; clip('voice/' + v[0]).then(b => { if (!b || my !== talk || !voiced()) return; mouth = ac.createBufferSource(); mouth.buffer = b; mouth.connect(ac.destination); mouth.start() }); return v[1] }
 // a hero's battle shout, never the same one twice in a row. Silent while the narrator speaks. Returns its seconds, or 0
-function shout(a, last = false) { const k = a.t + '-' + a.l, all = SHOUT[k], i = last ? 3 : (said[k] = said[k] == null ? Math.random() * 3 | 0 : (said[k] + 1 + (Math.random() * 2 | 0)) % 3), [f, sec] = all[i], b = ready['voice/' + f]; if (!voiced() || performance.now() < until) return 0; if (!b) { clip('voice/' + f); return 0 } try { cry?.stop() } catch {} cry = ac.createBufferSource(); cry.buffer = b; cry.connect(ac.destination); cry.start(); return sec }
+function shout(a, last = false) { const k = a.t + '-' + a.l, all = SHOUT[k], i = last ? 3 : (said[k] = said[k] == null ? Math.random() * 3 | 0 : (said[k] + 1 + (Math.random() * 2 | 0)) % 3), [f, sec] = all[i], b = ready['voice/' + f]; if (!voiced() || performance.now() < until) return 0; if (!b) { clip('voice/' + f); return 0 } try { cry?.stop() } catch {} cry = ac.createBufferSource(); cry.buffer = b; cry.connect(ac.destination); cry.start(); low = performance.now() + sec * 1000; return sec }
 const real = s => rest(s * pace()); // voices play at normal speed, also when the game is set to fast
 
 /* ==== CAMERA: drag to turn, pinch or wheel to zoom ==== */
@@ -136,7 +148,7 @@ async function battle(a, v, to) {
   const I = INFO[a.l], near = I.reach + (v.l === 'p' ? 0 : .3), q = v.o.position.clone(), dir = q.clone().sub(a.o.position).setY(0), far = dir.length(); dir.normalize(); const spot = far > near ? q.clone().addScaledVector(dir, -near) : a.o.position.clone();
   a.goal = v.i; if (set.cine === '1' && !calm) closeUp(a, spot, q); shout(a);
   if (a.l === 'n' && far > near + .3) await walk(a, spot, 1.6); else await walk(a, spot); turnTo(v, heading(v, spot), .3); await turnTo(a, heading(a, q)); await rest(.12);
-  const c = a.act.attack.getClip().duration, sp = pace(); a.play('attack', .1, sp); let swung = 0; const lead = ARM[a.l] ? SOUND[strike(a)] + .06 : .55; await tween(c * I.hit, t => { if (!swung && (1 - t) * c * I.hit / sp < lead) { swung = 1; FX.swing(a) } }); FX.hit(a); shake = calm ? 0 : .3; fall(v, dir); await tween(c * (1 - I.hit) * .85); await walk(a, to); wide();
+  const c = a.act.attack.getClip().duration, sp = pace(); a.play('attack', .1, sp); let swung = 0; const lead = wind(a); await tween(c * I.hit, t => { if (!swung && (1 - t) * c * I.hit / sp < lead) { swung = 1; FX.swing(a) } }); FX.hit(a); shake = calm ? 0 : .3; fall(v, dir); await tween(c * (1 - I.hit) * .85); await walk(a, to); wide();
 }
 async function act(m) {
   const a = on(m.f), v = on(m.ep ? m.to + (S.t === 'w' ? 8 : -8) : m.to), my = run, to = pos(m.to); S = apply(S, m); last = [m.f, m.to]; keep(); paint();
@@ -259,7 +271,7 @@ for (const k in OPT) { $('o-' + k).setAttribute('role', 'group'); $('o-' + k).ap
 $('go').onclick = () => unfinished() ? start(kept) : openTitle('new'); $('new').onclick = () => openTitle('new'); $('learn').onclick = () => openTitle('learn'); $('gear').onclick = () => openTitle('set'); $('start').onclick = () => start(); for (const b of document.querySelectorAll('.bk')) b.onclick = () => openTitle();
 addEventListener('keydown', e => { if (e.key === 'Escape' && title && $('s-main').hidden) openTitle() });
 // tap a hero on the title screen and it shows its attack
-function greet(x, y) { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const a = ray.intersectObjects([...cast].map(c => c.hit), false)[0]?.object.userData.a; if (!a || a.now === 'attack') return; a.play('attack', .15); shout(a); const my = run, len = a.act.attack.getClip().duration; tween(Math.max(.05, len * INFO[a.l].hit - .2)).then(() => { if (my === run) FX.swing(a) }); tween(len * pace()).then(() => { if (my === run) a.play('idle', .3) }) }
+function greet(x, y) { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const a = ray.intersectObjects([...cast].map(c => c.hit), false)[0]?.object.userData.a; if (!a || a.now === 'attack') return; a.play('attack', .15); shout(a); const my = run, len = a.act.attack.getClip().duration; tween(Math.max(.05, len * INFO[a.l].hit - wind(a) * pace())).then(() => { if (my === run) FX.swing(a) }); tween(len * pace()).then(() => { if (my === run) a.play('idle', .3) }) }
 
 /* ==== PAUSE AND RESULTS, over the board ==== */
 function openMenu(heading) {
@@ -287,6 +299,7 @@ cv.addEventListener('keydown', e => { if (title) return; const d = { ArrowLeft: 
 /* ==== DRAW LOOP ==== */
 let then = performance.now(), tick = 0, slow = 0, cnt = 0, mark0 = then; const X = new THREE.Color();
 function frame(t) {
+  music();
   const real = Math.max(0, (t - then) / 1000), d = Math.min(.05, real); then = t; tick++;
   for (const j of [...jobs]) { if (!jobs.has(j)) continue; j.t += d; const k = Math.min(1, j.t / j.sec); j.f(k); if (k === 1) { jobs.delete(j); j.ok() } }
   for (const a of men) { a.skip += d; if (a.now === 'idle' && (calm || (tick + a.n) % 2)) continue; a.mix.update(a.skip); a.skip = 0 } // resting pieces move every other frame
@@ -296,8 +309,8 @@ function frame(t) {
   // on slower devices, draw fewer pixels, then drop the shadows
   cnt++; if (t - mark0 > 1500) { const fps = cnt * 1000 / (t - mark0); slow = fps < 32 ? slow + 1 : 0; cnt = 0; mark0 = t; if (slow === 2) { slow = 0; if (ratio > 1.01) { ratio = Math.max(1, ratio - .5); R.setPixelRatio(ratio); size() } else if (R.shadowMap.enabled) { R.shadowMap.enabled = false; sun.castShadow = false; for (const k in skin) skin[k].needsUpdate = true; scene.traverse(o => { if (o.material && o.receiveShadow) o.material.needsUpdate = true }) } } }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); then = mark0 = performance.now(); cnt = 0 });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hush(); ac?.suspend() } else ac?.resume(); then = mark0 = performance.now(); cnt = 0 });
 $('load').hidden = true; $('home').classList.remove('wait');
 if (saved?.S?.b?.length === 64 && Array.isArray(saved.hist) && saved.hist.length && saved.game) kept = { S: saved.S, hist: saved.hist, seen: saved.seen || {}, last: saved.last, game: saved.game }; openTitle();
 R.setAnimationLoop(frame);
-window.pawn = { get title() { return title }, get cast() { return cast }, openTitle, get S() { return S }, get busy() { return busy }, get sel() { return sel }, get lesson() { return lesson }, openStep, get mouth() { return mouth }, get talk() { return talk }, cam, get men() { return men }, get jobs() { return jobs }, tap, start, R, load, view: () => view, put(fen, g) { leave(); lesson = null; S = load(fen); hist = []; seen = {}; last = null; over = ''; if (g) game = g; sync(); home(); busy = false; buttons(); status() } };
+window.pawn = { get title() { return title }, get cast() { return cast }, openTitle, get S() { return S }, get busy() { return busy }, get sel() { return sel }, get lesson() { return lesson }, openStep, get mouth() { return mouth }, get talk() { return talk }, get song() { return song }, get ac() { return ac }, cam, get men() { return men }, get jobs() { return jobs }, tap, start, R, load, view: () => view, put(fen, g) { leave(); lesson = null; S = load(fen); hist = []; seen = {}; last = null; over = ''; if (g) game = g; sync(); home(); busy = false; buttons(); status() } };
