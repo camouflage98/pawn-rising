@@ -25,7 +25,7 @@ dialog::backdrop{background:#080a2670}dialog h2{margin:0 0 4px;font-size:32px;li
 #load{position:fixed;left:50%;bottom:12%;translate:-50% 0;text-align:center;font-size:20px;z-index:3;width:min(300px,80%)}#load i{display:block;width:220px;height:8px;margin:12px auto 0;border-radius:4px;background:linear-gradient(90deg,#8fe6ff var(--p,0%),#ffffff33 0)}
 fieldset{border:0;margin:0 0 22px;padding:0}legend{padding:0;margin-bottom:8px;font-weight:700;font-size:20px}.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .opt{display:grid;grid-template-columns:7em 1fr;align-items:center;margin-top:8px}.opt button{min-height:46px}
-#dlg>button{width:100%;margin-top:8px}#opts{margin-top:18px}.sheet #opts{margin-block:0;font-size:18px}.sheet .opt{margin:0 0 12px}
+#dlg>button,#nx{width:100%;margin-top:8px}#gate label{display:block;margin:10px 0 8px;font-weight:700}#gate div{display:grid;grid-template-columns:1fr 1fr;gap:8px}#sum{min-width:0;height:48px;border:2px solid var(--a);border-radius:6px;padding:0 12px;background:#fff;color:#0e1642;font:700 20px 'Saira Semi Condensed',system-ui,sans-serif}#gmsg{margin:8px 0 0;min-height:1.35em}#pay{display:grid;place-items:center;min-height:54px;border-radius:6px;background:#ffd84a;color:#2a2005;font-weight:700;font-size:20px;text-decoration:none}#pay:focus-visible,#sum:focus-visible{outline:3px solid #fff;outline-offset:3px}#opts{margin-top:18px}.sheet #opts{margin-block:0;font-size:18px}.sheet .opt{margin:0 0 12px}
 /* title screen and its pages */
 .title header,.title footer{display:none!important}
 body.title{--m:50% 45%;--r:min(40vw,23vh);background:radial-gradient(circle at var(--m),#a9dcff 0 var(--r),#6fa0ee66 calc(var(--r) + 2px),#0000 calc(var(--r)*2.3)),linear-gradient(90deg,#1d4fc0aa,#0000 45%,#0000 55%,#c22f4baa),linear-gradient(#10123f,#4a3a96 60%,#17143f)}
@@ -34,6 +34,7 @@ body.title{--m:50% 45%;--r:min(40vw,23vh);background:radial-gradient(circle at v
 #s-main{height:100%;padding:max(22px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:linear-gradient(#0c103600 54%,#0c1036 84%)}
 #home h1{font:900 min(92px,24vw,15vh)/.84 'Saira Semi Condensed',system-ui,sans-serif;letter-spacing:-.015em;align-self:flex-start}
 #gear{position:absolute;right:16px;top:max(18px,env(safe-area-inset-top));width:52px;min-height:52px;padding:0;display:grid;place-items:center}
+.give{position:absolute;right:80px;top:max(18px,env(safe-area-inset-top));height:52px;padding:0 18px;display:flex;align-items:center;gap:8px;font-size:18px}.give svg{color:#ff8fa0}.wait .give{visibility:hidden}@media(max-width:480px){#give{right:16px;top:calc(max(18px,env(safe-area-inset-top)) + 62px);width:52px;padding:0;justify-content:center;font-size:0;gap:0}}
 .b{display:grid;gap:10px;width:min(440px,100%)}.wait .b,.wait #gear{visibility:hidden}.b button{min-height:58px;font-size:20px;border-radius:12px}.b .big{min-height:70px;font-size:26px;line-height:1.1}.b small{display:block;font:500 16px/1.3 'Saira Semi Condensed',system-ui,sans-serif}.b .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.b i{font-style:normal;font-weight:500}
 .sheet{height:100%;overflow:auto;pointer-events:auto;background:#0c1036f2;padding:max(16px,env(safe-area-inset-top)) 20px 28px}.sheet>*{width:min(860px,100%);margin-inline:auto}.sheet.slim>*{width:min(520px,100%)}
 .top{display:flex;align-items:center;gap:14px;margin-bottom:18px!important}.top h2{margin:0;font-size:34px;line-height:1.05}.top button{width:52px;min-height:52px;padding:0;display:grid;place-items:center;flex:none}
@@ -53,6 +54,7 @@ body.title{--m:50% 45%;--r:min(40vw,23vh);background:radial-gradient(circle at v
 <footer id="mf"><button id="menu" disabled>Menu</button><button id="undo" disabled>Undo</button><button id="hint" disabled>Hint</button></footer>
 <main id="home" class="wait">
 <section id="s-main"><h1>Pawn<br>Rising</h1><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+<button id="give" class="give" aria-label="Donate"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1z"/></svg>Donate</button>
 <div class="b"><button id="go" class="go big"></button><div class="two"><button id="new">New game</button><button id="learn"></button></div></div></section>
 <section id="s-learn" class="sheet" hidden><div class="top"><button class="bk" aria-label="Back to the title screen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Learn</h2></div><div id="p-learn"></div></section>
 <section id="s-new" class="sheet slim" hidden><div class="top"><button class="bk" aria-label="Back to the title screen"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>New game</h2></div><fieldset id="f-side"><legend>Your team</legend><div class="row pic" id="o-side"></div></fieldset>
@@ -67,6 +69,10 @@ body.title{--m:50% 45%;--r:min(40vw,23vh);background:radial-gradient(circle at v
 <div id="load">Calling the heroes…<i></i></div>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><button id="back" class="go"></button><button id="again" class="go">Play again</button><button id="main">Main menu</button></dialog>
+<dialog id="don" aria-labelledby="nt"><h2 id="nt">Support Pawn Rising</h2>
+<form id="gate"><label for="sum" id="ask"></label><div><input id="sum" inputmode="numeric" autocomplete="off"><button class="go">Check</button></div><p id="gmsg" role="status"></p></form>
+<div id="pays" hidden><p>Pawn Rising is free, with no ads. If you enjoy it, you can help pay for new heroes and lessons. This is a personal project, not a charity, so gifts are not tax-deductible.</p><a id="pay" target="_blank" rel="noopener" href="https://www.paypal.com/donate/?hosted_button_id=G5UAZRKV9H6RA">Donate with PayPal</a></div>
+<button id="nx">Close</button></dialog>
 <dialog id="prom" aria-labelledby="pt"><h2 id="pt">Your pawn has risen!</h2><p>Who should it become?</p><div class="row" id="o-prom"></div></dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="game.js"></script>

@@ -273,6 +273,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && title && $('s-main'
 // tap a hero on the title screen and it shows its attack
 function greet(x, y) { ray.setFromCamera(new THREE.Vector2(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); const a = ray.intersectObjects([...cast].map(c => c.hit), false)[0]?.object.userData.a; if (!a || a.now === 'attack') return; a.play('attack', .15); shout(a); const my = run, len = a.act.attack.getClip().duration; tween(Math.max(.05, len * INFO[a.l].hit - wind(a) * pace())).then(() => { if (my === run) FX.swing(a) }); tween(len * pace()).then(() => { if (my === run) a.play('idle', .3) }) }
 
+/* ==== DONATE: a sum for grown-ups comes before the PayPal link, as on the owner's science site ==== */
+let sum = 0; const newSum = () => { const a = 13 + Math.random() * 6 | 0, b = 6 + Math.random() * 4 | 0; sum = a * b; $('ask').textContent = `Grown-ups only: what is ${a} times ${b}?`; $('sum').value = '' };
+$('give').onclick = () => { newSum(); $('gate').hidden = false; $('pays').hidden = true; $('gmsg').textContent = ''; $('don').showModal() }; $('nx').onclick = () => $('don').close();
+$('gate').onsubmit = e => { e.preventDefault(); if (+$('sum').value === sum) { $('gate').hidden = true; $('pays').hidden = false; $('pay').focus({ focusVisible: false }) } else { newSum(); $('gmsg').textContent = 'Not quite. Please ask a grown-up to help.'; $('sum').focus() } };
+
 /* ==== PAUSE AND RESULTS, over the board ==== */
 function openMenu(heading) {
   hush(); const won = typeof heading === 'string' && heading, n = lesson && won ? lesson.n + 1 : 0, L = LS.LESSONS[n]; $('dt').textContent = won || (over ? $('say').textContent.split(/[.!]/)[0] + '!' : 'Paused');
