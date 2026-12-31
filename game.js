@@ -237,9 +237,15 @@ $('aid').onclick = () => { const x = here(); if (!x.go || lesson.done) return op
 // the heroes on the title screen: piece, x, z, turn, pause before idling
 const CAST = [['P', 0, 1.2, .35], ['Q', -1.15, -2.6, .25], ['N', 1.2, -2.6, -.45], ['R', -2.75, -4.4, .35], ['B', 2.75, -4.4, -.35]], cast = new Set(); let title = false, swoop = 0;
 const unfinished = () => kept?.hist.length && !ending(kept.S, kept.seen), pressed = () => { for (const k in OPT) for (const b of $('o-' + k).children) b.setAttribute('aria-pressed', b.value === set[k]) };
+// on a wide screen the camera stands to the left, so the knight and bishop step aside to stay clear of the pawn
+function spread() {
+  const A = innerWidth / innerHeight, front = .132 * A, edge = Math.tan(cam.fov * Math.PI / 360) * A - .07, queen = (.78 * A - 1.15) / 9.7;
+  const at = A <= 1.15 ? {} : { N: Math.min(front + .14, edge), B: edge > front + .22 ? Math.min(front + .235, edge) : (front + queen) / 2 };    // no room at the edge: the bishop stands between queen and pawn
+  for (const a of cast) { const [p, x, z] = CAST.find(c => c[0] === a.p); a.o.position.x = p in at ? at[p] * (7.1 - z) - .78 * A : x }
+} addEventListener('resize', spread);
 function openTitle(page = 'main') {
   hush(); if ($('dlg').open) $('dlg').close();
-  if (!title) { title = true; run++; jobs.clear(); fight = null; mixCam = 0; if (kept) ({ S, hist, seen, last, game } = kept); lesson = null; notes = []; sel = null; busy = true; marks.clear(); stars.clear(); cursor.visible = sky.visible = false; for (const a of [...men]) drop(a); for (const [p, x, z, r] of CAST) { const a = man(p, 0); men.delete(a); cast.add(a); a.o.position.set(x, 0, z); a.o.rotation.y = r; a.n = 0 } cv.tabIndex = -1; $('home').hidden = false }
+  if (!title) { title = true; run++; jobs.clear(); fight = null; mixCam = 0; if (kept) ({ S, hist, seen, last, game } = kept); lesson = null; notes = []; sel = null; busy = true; marks.clear(); stars.clear(); cursor.visible = sky.visible = false; for (const a of [...men]) drop(a); for (const [p, x, z, r] of CAST) { const a = man(p, 0); men.delete(a); cast.add(a); a.o.position.set(x, 0, z); a.o.rotation.y = r; a.n = 0 } spread(); cv.tabIndex = -1; $('home').hidden = false }
   document.body.className = 'title'; for (const k of ['main', 'learn', 'new', 'set']) $('s-' + k).hidden = k !== page;
   if (page === 'main') { const u = unfinished(), n = learned.filter(x => LS.LESSONS.some(L => L.n === x)).length, i = document.createElement('i'), s = document.createElement('small'); s.textContent = !u ? 'Trap the enemy king' : kept.game.foe === 'two' ? `Two players, ${TEAM[kept.S.t].toLowerCase()} to move` : `You’re ${TEAM[kept.game.side].toLowerCase()}, against ${OPT.foe[kept.game.foe][1]}`; $('go').replaceChildren(u ? 'Continue your battle' : 'Play', s); $('new').hidden = !u; i.textContent = `${n} of ${LS.LESSONS.length}`; $('learn').replaceChildren(u ? 'Learn ' : 'Learn the heroes ', i) }
   if (page === 'learn') list(); if (page === 'new') heroes(); if (page === 'set') $('s-set').append($('opts')); pressed(); if (page !== 'main') $('s-' + page).querySelector('.bk').focus({ focusVisible: false });
