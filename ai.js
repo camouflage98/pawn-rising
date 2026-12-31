@@ -1,5 +1,5 @@
 // The computer player. Runs as a worker so the 3D scene keeps moving while it thinks.
-import { VAL, isW, side, inCheck, moves, apply, key } from './rules.js';
+import { VAL, isW, side, inCheck, moves, apply, key } from './rules.js?v=e6ac72e0';
 
 // how good a position is for the side to move
 function score(s) {

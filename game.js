@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const boom = e => { console.error(e); $('load').hidden = false; $('load').textContent = 'The game could not load. Check your connection and open the page again.' };
 let THREE, GLTFLoader, clone, RL, AI, LS, VO, SHOUT, SOUND, MUSIC;
 try {
-  [THREE, { GLTFLoader }, { clone }, RL, AI, LS, { VOICE: VO }, { SHOUT, SOUND }, { MUSIC }] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js'), import('./rules.js'), import('./ai.js'), import('./lessons.js'), import('./voices.js'), import('./sounds.js'), import('./music.js')]);
+  [THREE, { GLTFLoader }, { clone }, RL, AI, LS, { VOICE: VO }, { SHOUT, SOUND }, { MUSIC }] = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js'), import('./rules.js?v=e6ac72e0'), import('./ai.js?v=e6ac72e0'), import('./lessons.js?v=e6ac72e0'), import('./voices.js?v=e6ac72e0'), import('./sounds.js?v=e6ac72e0'), import('./music.js?v=e6ac72e0')]);
 } catch (e) { boom(e); throw e }
 const { START, load, moves, apply, inCheck, ending, king, key, side, other, nm, at } = RL, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x);
@@ -58,7 +58,7 @@ const skin = {}; for (const [t, k] of [['w', 0], ['b', 1]]) {
     totalEmissiveRadiance += ${k ? 'vec3(1., .42, .22)' : 'vec3(.32, .75, 1.)'} * rim * .75;`) }; m.customProgramCacheKey = () => 'piece' + t;
 }
 const model = {}; let done = 0;
-try { await Promise.all(Object.entries(NAMES).flatMap(([l, n]) => [['w' + l, n], ['b' + l, 'red-' + n]]).map(async ([l, n]) => { const r = await fetch(`models/${n}.glb`); if (!r.ok) throw Error(n + ' ' + r.status); model[l] = await new GLTFLoader().parseAsync(await r.arrayBuffer(), ''); $('load').style.setProperty('--p', ++done / 12 * 100 + '%') })) } catch (e) { boom(e); throw e }
+try { await Promise.all(Object.entries(NAMES).flatMap(([l, n]) => [['w' + l, n], ['b' + l, 'red-' + n]]).map(async ([l, n]) => { const r = await fetch(`models/${n}.glb?v=e6ac72e0`); if (!r.ok) throw Error(n + ' ' + r.status); model[l] = await new GLTFLoader().parseAsync(await r.arrayBuffer(), ''); $('load').style.setProperty('--p', ++done / 12 * 100 + '%') })) } catch (e) { boom(e); throw e }
 const men = new Set(), tapBox = new THREE.CylinderGeometry(.5, .55, 1, 8), tapMat = new THREE.MeshBasicMaterial();
 function man(p, i) {
   const l = p.toLowerCase(), t = side(p), g = model[t + l], o = new THREE.Group(), body = clone(g.scene), k = SIZE * (l === 'p' ? 1.12 : l === 'r' ? .9 : 1); body.scale.setScalar(k); o.add(body);
@@ -83,7 +83,7 @@ function burst(at, col, n = 34, up = 3.4) { const c = new THREE.Color(col); for 
 /* ==== SOUND, made in the browser ==== */
 let ac; function tone(f, len, vol) { if (set.snd !== '1' || !ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len) }
 // recorded effects. sounds.js lists them; a sound that has not arrived yet is skipped rather than played late
-const clips = {}, ready = {}, clip = f => clips[f] ??= fetch(f + '.mp3').then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer() }).then(b => ac.decodeAudioData(b)).then(b => ready[f] = b).catch(() => { delete clips[f] });
+const clips = {}, ready = {}, clip = f => clips[f] ??= fetch(f + '.mp3?v=e6ac72e0').then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer() }).then(b => ac.decodeAudioData(b)).then(b => ready[f] = b).catch(() => { delete clips[f] });
 function sfx(n, rate = 1, vol = 1) { const b = ready['sound/' + n]; if (set.snd !== '1' || ac?.state !== 'running') return; if (!b) return void clip('sound/' + n); const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate * (.96 + Math.random() * .08); g.gain.value = vol; s.connect(g).connect(ac.destination); s.start() }
 const ARM = { wk: 'sword', bk: 'axe', n: 'sword', r: 'fist', p: 'spear' }, melee = a => ARM[a.t + a.l] || ARM[a.l], arm = a => melee(a) || (a.t === 'w' ? 'light' : 'fire'), strike = a => (melee(a) ? 'swing-' : 'cast-') + arm(a);
 const wind = a => melee(a) ? SOUND[strike(a)] + .06 : .55; // seconds the swing sound starts before the blow
@@ -194,7 +194,7 @@ async function next(m) {
 // the computer thinks in a worker; if that is not possible, it thinks here
 function consider(s, level) {
   const id = ++ask, here = () => new Promise(ok => setTimeout(() => ok(AI.think(s, level, seen, 700)), 60)); if (brain === 0) return here();
-  return new Promise(ok => { const plan = () => { clearTimeout(late); brain = 0; here().then(ok) }; const late = setTimeout(plan, 7000); try { brain ??= new Worker(new URL('ai.js', import.meta.url), { type: 'module' }); brain.onerror = plan; brain.onmessage = e => { if (e.data.id === id) { clearTimeout(late); ok(e.data.m) } }; brain.postMessage({ id, s, level, seen }) } catch { plan() } });
+  return new Promise(ok => { const plan = () => { clearTimeout(late); brain = 0; here().then(ok) }; const late = setTimeout(plan, 7000); try { brain ??= new Worker(new URL('ai.js?v=e6ac72e0', import.meta.url), { type: 'module' }); brain.onerror = plan; brain.onmessage = e => { if (e.data.id === id) { clearTimeout(late); ok(e.data.m) } }; brain.postMessage({ id, s, level, seen }) } catch { plan() } });
 }
 function start(old) {
   leave(); lesson = null; notes = []; over = ''; if (old) { S = old.S; hist = old.hist; seen = old.seen; last = old.last; game = old.game } else { S = load(START); hist = []; seen = { [key(S)]: 1 }; last = null; game = { foe: set.foe, side: set.side } }
@@ -263,7 +263,7 @@ function openTitle(page = 'main') {
   if (page === 'learn') list(); if (page === 'new') heroes(); if (page === 'set') $('s-set').append($('opts')); pressed(); if (page !== 'main') $('s-' + page).querySelector('.bk').focus({ focusVisible: false });
 }
 function leave() { if (!title) return; title = false; swoop = calm ? 0 : 1; for (const a of cast) drop(a); cast.clear(); sky.visible = true; cv.tabIndex = 0; $('home').hidden = true; document.body.className = ''; home() }
-const art = n => { const i = new Image(); i.src = `art/${n}.webp`; i.alt = ''; return i };
+const art = n => { const i = new Image(); i.src = `art/${n}.webp?v=e6ac72e0`; i.alt = ''; return i };
 function list() { const next = LS.LESSONS.findIndex(L => !learned.includes(L.n)); $('p-learn').replaceChildren(...LS.LESSONS.map((L, n) => { const b = document.createElement('button'), t = document.createElement('span'), s = document.createElement('small'); b.className = 'les' + (n === next ? ' go' : ''); t.textContent = L.n; s.textContent = L.d; b.append(art(L.pic || L.n.slice(4)), t, s); if (learned.includes(L.n)) { const d = document.createElement('b'); d.textContent = 'Done'; b.append(d) } b.onclick = () => openStep(n, 0); return b })) }
 // you see the faces of the army you will fight
 function heroes() { const foe = set.side === 'w' ? 'red-' : '', F = { 0: [foe + 'pawn'], 1: [foe + 'knight'], 2: [foe + 'king'], two: ['king', 'red-king'], w: ['king'], b: ['red-king'] }; for (const b of [...$('o-foe').children, ...$('o-side').children]) b.firstChild.replaceChildren(...F[b.value].map(art)); $('f-side').hidden = set.foe === 'two' }

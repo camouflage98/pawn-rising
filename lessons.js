@@ -3,7 +3,7 @@
 // pic: a portrait from art/, when it isn't the lesson's own hero
 // or go: a challenge. capture | promote | stars (with stars: [squares]) | at (with sq; from: only that piece counts) | safe (stop red's checkmate; sq: the move a hint shows) | mate (with in: number of moves)
 // why: help after a wrong try. ok: words after solving. then: actions shown after solving.
-import { load, sq, nm, side, moves, apply, inCheck } from './rules.js';
+import { load, sq, nm, side, moves, apply, inCheck } from './rules.js?v=e6ac72e0';
 export const LESSONS = [
 { n: 'The pawn', d: 'March, capture and rise', s: [
   { t: 'This is the pawn. It looks minor, but it can become the strongest piece on the board.', fen: '8/8/8/8/8/8/4P3/8 w', cam: ['e3', .5] },
